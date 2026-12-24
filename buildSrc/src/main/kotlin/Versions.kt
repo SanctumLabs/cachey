@@ -1,3 +1,3 @@
 object Versions {
-    const val KOTLIN = "1.6.20"
+    const val KOTLIN = "2.5.0"
 }

@@ -14,6 +14,8 @@ object Dependencies {
             const val engine = "org.junit.jupiter:junit-jupiter-engine"
             const val vintageEngine = "org.junit.vintage:junit-vintage-engine"
             const val api = "org.junit.jupiter:junit-jupiter-api:$version"
+            const val bom = "org.junit:junit-bom:$version"
+            const val platformLauncher = "org.junit.platform:junit-platform-launcher"
         }
 
         object Spek {
