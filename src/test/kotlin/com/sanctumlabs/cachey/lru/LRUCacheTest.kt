@@ -50,4 +50,30 @@ internal class LRUCacheTest : BaseCacheTest() {
         cache.remove(69)
         assertNull(cache[69])
     }
+
+    @Test
+    fun `removed entries should not count towards maximum size`() {
+        val lru = LRUCache<Int, Int>(PerpetualCache(), 2)
+        lru[1] = 1
+        lru[2] = 2
+        lru.remove(2)
+        lru[3] = 3
+
+        assertEquals(2, lru.size)
+        assertEquals(1, lru[1])
+        assertEquals(3, lru[3])
+    }
+
+    @Test
+    fun `should evict the least recently used entry`() {
+        val lru = LRUCache<Int, Int>(PerpetualCache(), 2)
+        lru[1] = 1
+        lru[2] = 2
+        lru[1]
+        lru[3] = 3
+
+        assertEquals(1, lru[1])
+        assertNull(lru[2])
+        assertEquals(3, lru[3])
+    }
 }
