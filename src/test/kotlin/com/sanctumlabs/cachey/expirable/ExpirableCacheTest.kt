@@ -26,4 +26,15 @@ internal class ExpirableCacheTest : BaseCacheTest() {
         Thread.sleep(TimeUnit.SECONDS.toMillis(5))
         assertEquals(0, cache.size)
     }
+
+    @Test
+    fun `entry set after the flush interval should survive the next read`() {
+        val expirable = ExpirableCache<Int, Int>(PerpetualCache(), 200)
+        expirable[1] = 1
+        Thread.sleep(300)
+        expirable[2] = 2
+
+        assertEquals(2, expirable[2])
+        assertEquals(1, expirable.size)
+    }
 }

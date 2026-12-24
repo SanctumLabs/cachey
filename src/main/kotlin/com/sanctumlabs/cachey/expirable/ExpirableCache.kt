@@ -5,7 +5,8 @@ import com.sanctumlabs.cachey.GenericCache
 import java.util.concurrent.TimeUnit
 
 /**
- * [ExpirableCache] is a [Cache] that automatically expires entries after a given amount of time.
+ * [ExpirableCache] is a [Cache] that clears all of its entries once every [flushInterval] milliseconds.
+ * The flush is checked lazily on [set], [get], [remove] and [size]; there is no background thread.
  */
 class ExpirableCache<K, V>(
     private val delegate: GenericCache<K, V>,
@@ -18,6 +19,11 @@ class ExpirableCache<K, V>(
             recycle()
             return delegate.size
         }
+
+    override fun set(key: K, value: V) {
+        recycle()
+        delegate[key] = value
+    }
 
     override fun remove(key: K): V? {
         recycle()
