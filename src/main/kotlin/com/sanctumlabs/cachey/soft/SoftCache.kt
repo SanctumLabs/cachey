@@ -10,15 +10,22 @@ import java.lang.ref.SoftReference
 class SoftCache(private val cache: Cache) : Cache by cache {
     private val referenceQueue = ReferenceQueue<Any>()
 
+    override val size: Int
+        get() {
+            removeUnreachableItems()
+            return cache.size
+        }
+
     override fun set(key: Any, value: Any) {
         removeUnreachableItems()
         val softEntry = SoftEntry(key, value, referenceQueue)
         cache[key] = softEntry
     }
 
-    override fun remove(key: Any) {
-        cache.remove(key)
+    override fun remove(key: Any): Any? {
+        val softEntry = cache.remove(key) as? SoftEntry
         removeUnreachableItems()
+        return softEntry?.get()
     }
 
     override fun get(key: Any): Any? {
@@ -33,7 +40,9 @@ class SoftCache(private val cache: Cache) : Cache by cache {
 
         while (softEntry != null) {
             val key = softEntry.key
-            cache.remove(key)
+            if (cache[key] === softEntry) {
+                cache.remove(key)
+            }
             softEntry = referenceQueue.poll() as SoftEntry?
         }
     }
