@@ -9,7 +9,7 @@ val kotlinScriptFiles = "**/*.kts"
 val resourceFiles = "**/resources/**"
 val buildFiles = "**/build/**"
 
-val detektFormat by tasks.registering(Detekt::class) {
+tasks.register<Detekt>("detektFormat") {
     group = "Linting"
     description = "Formats whole project."
     parallel = true
@@ -22,14 +22,13 @@ val detektFormat by tasks.registering(Detekt::class) {
     exclude(buildFiles)
     config.setFrom(listOf(configFile))
     reports {
-        htmlReportFile
-        xml.enabled = false
-        html.enabled = false
-        txt.enabled = false
+        xml.required.set(false)
+        html.required.set(false)
+        txt.required.set(false)
     }
 }
 
-val detektAll by tasks.registering(Detekt::class) {
+val detektAll = tasks.register<Detekt>("detektAll") {
     group = "Linting"
     description = "Runs the whole project at once."
     parallel = true
@@ -40,9 +39,9 @@ val detektAll by tasks.registering(Detekt::class) {
     exclude(buildFiles)
     config.setFrom(listOf(configFile))
     reports {
-        xml.enabled = false
-        html.enabled = false
-        txt.enabled = false
+        xml.required.set(false)
+        html.required.set(false)
+        txt.required.set(false)
     }
 }
 
