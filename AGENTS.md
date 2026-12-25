@@ -80,4 +80,3 @@ notifications.
 - None of the caches are thread-safe (#77).
 - `SoftCache`/`WeakCache` aren't generic: they take and return `Any` (#78).
 - The published version is fixed at `1.0.0` in `gradle.properties` and is never updated from semantic-release tags (#79).
-- `conf/linting/detekt.yml` sets many properties that detekt 1.23.8 reports as deprecated (warnings only) (#80).
