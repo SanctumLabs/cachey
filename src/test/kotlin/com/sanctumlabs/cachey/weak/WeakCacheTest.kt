@@ -1,11 +1,13 @@
 package com.sanctumlabs.cachey.weak
 
 import com.sanctumlabs.cachey.BaseCacheTest
+import com.sanctumlabs.cachey.GenericCache
 import com.sanctumlabs.cachey.perpetual.PerpetualCache
 import org.junit.jupiter.api.Test
 import java.lang.ref.ReferenceQueue
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 internal class WeakCacheTest : BaseCacheTest() {
@@ -39,7 +41,7 @@ internal class WeakCacheTest : BaseCacheTest() {
 
     @Test
     fun `collected reference should not remove a newer entry for the same key`() {
-        val referenceCache = WeakCache(PerpetualCache())
+        val referenceCache = WeakCache<String, String>(PerpetualCache())
         val liveValue = "live"
         referenceCache["key"] = liveValue
 
@@ -47,11 +49,22 @@ internal class WeakCacheTest : BaseCacheTest() {
         val queueField = WeakCache::class.java.getDeclaredField("referenceQueue").apply { isAccessible = true }
 
         @Suppress("UNCHECKED_CAST")
-        val queue = queueField.get(referenceCache) as ReferenceQueue<Any>
+        val queue = queueField.get(referenceCache) as ReferenceQueue<String>
         WeakEntry("key", "stale", queue).enqueue()
 
         referenceCache["other"] = "other"
 
         assertEquals(liveValue, referenceCache["key"])
+    }
+
+    @Test
+    fun `should keep the value type without casts`() {
+        val typedCache: GenericCache<String, ByteArray> = WeakCache(PerpetualCache())
+        val bytes = ByteArray(1)
+        typedCache["bytes"] = bytes
+
+        val cached: ByteArray? = typedCache["bytes"]
+
+        assertSame(bytes, cached)
     }
 }
