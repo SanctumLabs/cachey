@@ -56,14 +56,15 @@ force garbage collection.
 ## Publishing
 
 `./gradlew publish` pushes the `gpr` publication to GitHub Packages (`maven.pkg.github.com/sanctumlabs/cachey`). It
-reads the `GH_RELEASE_ACTOR` and `GH_PACKAGE_TOKEN` environment variables. In CI, `publish.yml` runs it after a
-successful `Release` (semantic-release) on `main`, using the workflow's own `GITHUB_TOKEN` (job permission
-`packages: write`) and `github.actor`, so no repository secrets are needed. It hasn't been run from a local machine.
+reads the `GH_RELEASE_ACTOR` and `GH_PACKAGE_TOKEN` environment variables. In CI, `publish.yml` runs it once for
+each GitHub release that semantic-release publishes, as `./gradlew publish -Pversion=<tag without the v>`, using the
+workflow's own `GITHUB_TOKEN` (job permission `packages: write`) and `github.actor`, so no repository secrets are
+needed. `version` in `gradle.properties` is only the local default. It hasn't been run from a local machine.
 
 ## CI
 
 `lint_test_build.yml` runs on every push: Dependency Resolution, then Linting, then Unit Tests (with a Codecov upload),
-then Build. `release.yml` runs `npx semantic-release` after it completes on `main`, and `publish.yml` runs after Release.
+then Build. `release.yml` runs `npx semantic-release` after it completes on `main`, and `publish.yml` runs when that creates a GitHub release.
 The other workflows are Danger CI on PRs, Gradle wrapper validation, GitLab and Bitbucket mirror sync, and Slack
 notifications.
 
@@ -79,5 +80,4 @@ notifications.
 
 - None of the caches are thread-safe (#77).
 - `SoftCache`/`WeakCache` aren't generic: they take and return `Any` (#78).
-- The published version is fixed at `1.0.0` in `gradle.properties` and is never updated from semantic-release tags (#79).
 - `conf/linting/detekt.yml` sets many properties that detekt 1.23.8 reports as deprecated (warnings only) (#80).
