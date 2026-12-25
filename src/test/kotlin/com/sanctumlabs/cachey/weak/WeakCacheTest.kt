@@ -3,6 +3,9 @@ package com.sanctumlabs.cachey.weak
 import com.sanctumlabs.cachey.BaseCacheTest
 import com.sanctumlabs.cachey.perpetual.PerpetualCache
 import org.junit.jupiter.api.Test
+import java.lang.ref.ReferenceQueue
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal class WeakCacheTest : BaseCacheTest() {
@@ -26,5 +29,29 @@ internal class WeakCacheTest : BaseCacheTest() {
         assertTrue {
             cache.size < size
         }
+    }
+
+    @Test
+    fun `remove should return the removed value`() {
+        assertEquals(1, cache.remove(1))
+        assertNull(cache.remove(1))
+    }
+
+    @Test
+    fun `collected reference should not remove a newer entry for the same key`() {
+        val referenceCache = WeakCache(PerpetualCache())
+        val liveValue = "live"
+        referenceCache["key"] = liveValue
+
+        // simulate an older entry for the same key whose value was collected after it was replaced
+        val queueField = WeakCache::class.java.getDeclaredField("referenceQueue").apply { isAccessible = true }
+
+        @Suppress("UNCHECKED_CAST")
+        val queue = queueField.get(referenceCache) as ReferenceQueue<Any>
+        WeakEntry("key", "stale", queue).enqueue()
+
+        referenceCache["other"] = "other"
+
+        assertEquals(liveValue, referenceCache["key"])
     }
 }
