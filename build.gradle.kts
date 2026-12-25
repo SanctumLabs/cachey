@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
@@ -90,9 +91,9 @@ tasks {
     }
 
     withType<KotlinCompile> {
-        kotlinOptions {
-            freeCompilerArgs = listOf("-Xjsr305=strict")
-            jvmTarget = "${JavaVersion.VERSION_11}"
+        compilerOptions {
+            freeCompilerArgs.add("-Xjsr305=strict")
+            jvmTarget.set(JvmTarget.JVM_11)
         }
     }
 
@@ -112,7 +113,7 @@ tasks {
 
         reports {
             html.required.set(true)
-            html.outputLocation.set(file(project.rootDir.resolve("$buildDir/reports/tests")))
+            html.outputLocation.set(layout.buildDirectory.dir("reports/tests"))
         }
 
         configure<JacocoTaskExtension> {
@@ -127,9 +128,7 @@ tasks {
             html.required.set(true)
             csv.required.set(false)
             html.outputLocation.set(layout.buildDirectory.dir("jacocoHtml"))
-            html.outputLocation.set(
-                file(project.rootDir.resolve("$buildDir/reports/coverage"))
-            )
+            html.outputLocation.set(layout.buildDirectory.dir("reports/coverage"))
         }
         dependsOn("test")
     }
@@ -137,6 +136,8 @@ tasks {
 
 dependencies {
     implementation(kotlin("stdlib-jdk8", Versions.KOTLIN))
+
+    "detektPlugins"("${Plugins.Detekt.formatting}:${Plugins.Detekt.version}")
 
     testImplementation(Dependencies.Kotlin.testJunit)
     testRuntimeOnly(Dependencies.Kotlin.reflect)
@@ -146,4 +147,6 @@ dependencies {
     testImplementation(Dependencies.Test.Jupiter.api)
     testImplementation(Dependencies.Test.Jupiter.engine)
     testImplementation(Dependencies.Test.Jupiter.vintageEngine)
+    testImplementation(platform(Dependencies.Test.Jupiter.bom))
+    testRuntimeOnly(Dependencies.Test.Jupiter.platformLauncher)
 }
