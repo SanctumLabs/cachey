@@ -8,7 +8,8 @@ stdlib.
 
 Each cache implements `GenericCache<K, V>` (`src/main/kotlin/com/sanctumlabs/cachey/GenericCache.kt`):
 
-- `PerpetualCache<K : Any, V : Any>`: a `ConcurrentHashMap`-backed store with no eviction.
+- `PerpetualCache<K : Any, V : Any>`: a `ConcurrentHashMap`-backed store with no
+  eviction.
 - `LRUCache(delegate, maximumSize = 100)`: evicts the least recently accessed key.
 - `FifoCache(delegate, maximumSize = 100)`: evicts the first inserted key.
 - `ExpirableCache(delegate, flushInterval = 60_000 ms)`: clears the whole delegate once the interval has passed. The
@@ -16,10 +17,11 @@ Each cache implements `GenericCache<K, V>` (`src/main/kotlin/com/sanctumlabs/cac
 - `SoftCache<K, V : Any>(delegate)` and `WeakCache<K, V : Any>(delegate)`: hold values through soft or weak references
   and drop entries whose values were collected. The delegate stores the references, so it is a `GenericCache<K, Any>`.
 
-All caches except `PerpetualCache` are decorators around another `GenericCache`. All of them are thread-safe:
-`PerpetualCache` relies on `ConcurrentHashMap`, and each decorator runs every operation under its own private lock
-(`synchronized(lock)`), so its bookkeeping and its delegate change together. A delegate must only be used through
-its decorator.
+All caches except `PerpetualCache` are decorators around another
+`GenericCache`. All of them are thread-safe: `PerpetualCache` relies on
+`ConcurrentHashMap`, and each decorator runs every operation under its own
+private lock (`synchronized(lock)`), so its bookkeeping and its delegate change
+together. A delegate must only be used through its decorator.
 
 ## Layout
 

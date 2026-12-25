@@ -31,8 +31,10 @@ implementation("com.sanctumlabs:cachey:1.0.0")
 > with maven
 
 
-Each cache implements `GenericCache<K, V>` (`set`/`[]=`, `get`/`[]`, `remove`, `clear`, `size`). `PerpetualCache` is
-a `ConcurrentHashMap`-backed store (no `null` keys or values); the other caches are decorators that wrap another `GenericCache`:
+Each cache implements `GenericCache<K, V>` (`set`/`[]=`, `get`/`[]`, `remove`,
+`clear`, `size`). `PerpetualCache` is a `ConcurrentHashMap`-backed store (no
+`null` keys or values); the other caches are decorators that wrap another
+`GenericCache`:
 
 ```kotlin
 val cache = LRUCache<String, Int>(PerpetualCache(), maximumSize = 100)
@@ -40,8 +42,9 @@ cache["a"] = 1
 cache["a"] // 1
 ```
 
-All caches are thread-safe. `PerpetualCache` relies on `ConcurrentHashMap`; each decorator runs every operation
-under its own lock, so its bookkeeping and the cache it wraps change together. Use a wrapped cache only through its
+All caches are thread-safe. `PerpetualCache` relies on `ConcurrentHashMap`;
+each decorator runs every operation under its own lock, so its bookkeeping and
+the cache it wraps change together. Use a wrapped cache only through its
 decorator.
 
 ## Background
