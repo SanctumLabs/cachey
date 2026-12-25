@@ -80,7 +80,3 @@ notifications.
 - `main` is the release branch; `beta` is a prerelease branch in `.releaserc`. Work happens on feature branches merged
   by PR. Dependabot opens weekly Gradle PRs.
 - Detekt runs with `maxIssues: 0`, so any finding fails lint.
-
-## Known gaps
-
-- `conf/linting/detekt.yml` sets many properties that detekt 1.23.8 reports as deprecated (warnings only) (#80).
