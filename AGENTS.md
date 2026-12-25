@@ -32,8 +32,8 @@ scripts/githooks/                         pre-commit (detekt), pre-push (tests),
 
 ## Setup
 
-- JDK 17 or later is required to run Gradle 9.9.4. CI uses Temurin 17. The output is Java 11 bytecode.
-  `.sdkmanrc` still pins Java 11, which can't run this build (#81).
+- JDK 17 or later is required to run Gradle 9.9.4. CI uses Temurin 17; `.sdkmanrc` pins JetBrains Runtime
+  `17.0.14-jbr` for sdkman's auto-env. The output is Java 11 bytecode.
 - Use the wrapper (`./gradlew`). Dependencies come from Maven Central and the Gradle Plugin Portal.
 - `assemble` and `clean` copy `scripts/githooks/*.sh` into `.git/hooks`. After that, every commit that touches a `.kt`
   file runs `detektAll`, and every push runs `./gradlew test` on the working tree, not on the ref being pushed.
@@ -56,14 +56,15 @@ force garbage collection.
 ## Publishing
 
 `./gradlew publish` pushes the `gpr` publication to GitHub Packages (`maven.pkg.github.com/sanctumlabs/cachey`). It
-reads the `GH_RELEASE_ACTOR` and `GH_PACKAGE_TOKEN` environment variables. In CI, `publish.yml` runs it after a
-successful `Release` (semantic-release) on `main`, with those variables taken from the `GH_GITHUB_ACTOR` and
-`GH_PACKAGE_TOKEN` secrets. It hasn't been run from a local machine.
+reads the `GH_RELEASE_ACTOR` and `GH_PACKAGE_TOKEN` environment variables. In CI, `publish.yml` runs it once for
+each GitHub release that semantic-release publishes, as `./gradlew publish -Pversion=<tag without the v>`, using the
+workflow's own `GITHUB_TOKEN` (job permission `packages: write`) and `github.actor`, so no repository secrets are
+needed. `version` in `gradle.properties` is only the local default. It hasn't been run from a local machine.
 
 ## CI
 
 `lint_test_build.yml` runs on every push: Dependency Resolution, then Linting, then Unit Tests (with a Codecov upload),
-then Build. `release.yml` runs `npx semantic-release` after it completes on `main`, and `publish.yml` runs after Release.
+then Build. `release.yml` runs `npx semantic-release` after it completes on `main`, and `publish.yml` runs when that creates a GitHub release.
 The other workflows are Danger CI on PRs, Gradle wrapper validation, GitLab and Bitbucket mirror sync, and Slack
 notifications.
 
@@ -78,5 +79,4 @@ notifications.
 ## Known gaps
 
 - None of the caches are thread-safe (#77).
-- The published version is fixed at `1.0.0` in `gradle.properties` and is never updated from semantic-release tags (#79).
 - `conf/linting/detekt.yml` sets many properties that detekt 1.23.8 reports as deprecated (warnings only) (#80).
