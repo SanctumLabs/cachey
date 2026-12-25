@@ -69,7 +69,10 @@ needed. `version` in `gradle.properties` is only the local default. It hasn't be
 ## CI
 
 `lint_test_build.yml` runs on every push: Dependency Resolution, then Linting, then Unit Tests (with a Codecov upload),
-then Build. `release.yml` runs `npx semantic-release` after it completes on `main`, and `publish.yml` runs when that creates a GitHub release.
+then Build. `release.yml` runs semantic-release after it completes on `main`.
+On a release, semantic-release sets the version in the README install snippets,
+commits `README.md` as `chore(release): <version> [skip ci]`, then creates the
+GitHub release, which triggers `publish.yml`.
 The other workflows are Danger CI on PRs, Gradle wrapper validation, GitLab and Bitbucket mirror sync, and Slack
 notifications.
 
