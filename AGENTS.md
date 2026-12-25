@@ -79,4 +79,3 @@ notifications.
 ## Known gaps
 
 - None of the caches are thread-safe (#77).
-- `conf/linting/detekt.yml` sets many properties that detekt 1.23.8 reports as deprecated (warnings only) (#80).
