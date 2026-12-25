@@ -1,20 +1,19 @@
 name: Publish
 
-# reference: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#workflow_run
+# Runs once per GitHub release that semantic-release publishes, and publishes that release's version.
+# reference: https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#release
 on:
-  workflow_run:
-    workflows:
-      - "Release"
+  release:
     types:
-      - completed
-    branches:
-      - main
+      - published
 
 jobs:
   publish-packages:
     name: Publish Packages
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,10 +29,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Publish Packages
-        run: ./gradlew publish
+        # tags are v<version> (.releaserc tagFormat); publish the version without the v
+        run: ./gradlew publish -Pversion="${TAG#v}"
         env:
 #          until we have a maven central repository
 #          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
 #          MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
-          GH_PACKAGE_TOKEN: ${{ secrets.GH_PACKAGE_TOKEN }}
-          GH_RELEASE_ACTOR: ${{ secrets.GH_GITHUB_ACTOR }}
+          TAG: ${{ github.event.release.tag_name }}
+          # the workflow's own token, scoped by the job's permissions above
+          GH_PACKAGE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_RELEASE_ACTOR: ${{ github.actor }}
