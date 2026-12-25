@@ -1,11 +1,13 @@
 package com.sanctumlabs.cachey.soft
 
 import com.sanctumlabs.cachey.BaseCacheTest
+import com.sanctumlabs.cachey.GenericCache
 import com.sanctumlabs.cachey.perpetual.PerpetualCache
 import org.junit.jupiter.api.Test
 import java.lang.ref.ReferenceQueue
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 internal class SoftCacheTest : BaseCacheTest() {
@@ -37,7 +39,7 @@ internal class SoftCacheTest : BaseCacheTest() {
 
     @Test
     fun `collected reference should not remove a newer entry for the same key`() {
-        val referenceCache = SoftCache(PerpetualCache())
+        val referenceCache = SoftCache<String, String>(PerpetualCache())
         val liveValue = "live"
         referenceCache["key"] = liveValue
 
@@ -45,11 +47,22 @@ internal class SoftCacheTest : BaseCacheTest() {
         val queueField = SoftCache::class.java.getDeclaredField("referenceQueue").apply { isAccessible = true }
 
         @Suppress("UNCHECKED_CAST")
-        val queue = queueField.get(referenceCache) as ReferenceQueue<Any>
+        val queue = queueField.get(referenceCache) as ReferenceQueue<String>
         SoftEntry("key", "stale", queue).enqueue()
 
         referenceCache["other"] = "other"
 
         assertEquals(liveValue, referenceCache["key"])
+    }
+
+    @Test
+    fun `should keep the value type without casts`() {
+        val typedCache: GenericCache<String, ByteArray> = SoftCache(PerpetualCache())
+        val bytes = ByteArray(1)
+        typedCache["bytes"] = bytes
+
+        val cached: ByteArray? = typedCache["bytes"]
+
+        assertSame(bytes, cached)
     }
 }

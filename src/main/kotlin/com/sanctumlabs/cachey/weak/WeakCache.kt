@@ -1,13 +1,17 @@
 package com.sanctumlabs.cachey.weak
 
-import com.sanctumlabs.cachey.Cache
+import com.sanctumlabs.cachey.GenericCache
 import java.lang.ref.ReferenceQueue
+import java.lang.ref.WeakReference
 
 /**
- * A [WeakCache] caches items with a [WeakReference] wrapper
+ * A [WeakCache] caches items with a [WeakReference] wrapper.
+ *
+ * Values are held through a [WeakReference], so the garbage collector may clear them; [get] then returns `null`.
+ * The [cache] it wraps stores those references, which is why it holds `Any` values.
  */
-class WeakCache(private val cache: Cache) : Cache by cache {
-    private val referenceQueue = ReferenceQueue<Any>()
+class WeakCache<K, V : Any>(private val cache: GenericCache<K, Any>) : GenericCache<K, V> {
+    private val referenceQueue = ReferenceQueue<V>()
 
     override val size: Int
         get() {
@@ -15,34 +19,44 @@ class WeakCache(private val cache: Cache) : Cache by cache {
             return cache.size
         }
 
-    override fun set(key: Any, value: Any) {
+    override fun set(key: K, value: V) {
         removeUnreachableItems()
-        val weakEntry = WeakEntry(key, value, referenceQueue)
-        cache[key] = weakEntry
+        cache[key] = WeakEntry(key, value, referenceQueue)
     }
 
-    override fun get(key: Any): Any? {
-        val weakEntry = cache[key] as? WeakEntry
+    override fun get(key: K): V? {
+        val weakEntry = entryAt(key)
         weakEntry?.get()?.let { return it }
         cache.remove(key)
         return null
     }
 
-    override fun remove(key: Any): Any? {
-        val weakEntry = cache.remove(key) as? WeakEntry
+    override fun remove(key: K): V? {
+        @Suppress("UNCHECKED_CAST")
+        val weakEntry = cache.remove(key) as? WeakEntry<K, V>
         removeUnreachableItems()
         return weakEntry?.get()
     }
 
+    override fun clear() {
+        cache.clear()
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun entryAt(key: K): WeakEntry<K, V>? = cache[key] as? WeakEntry<K, V>
+
+    @Suppress("UNCHECKED_CAST")
+    private fun pollCollected(): WeakEntry<K, V>? = referenceQueue.poll() as WeakEntry<K, V>?
+
     private fun removeUnreachableItems() {
-        var weakEntry = referenceQueue.poll() as WeakEntry?
+        var weakEntry = pollCollected()
 
         while (weakEntry != null) {
             val key = weakEntry.key
             if (cache[key] === weakEntry) {
                 cache.remove(key)
             }
-            weakEntry = referenceQueue.poll() as WeakEntry?
+            weakEntry = pollCollected()
         }
     }
 }

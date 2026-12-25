@@ -13,8 +13,8 @@ Each cache implements `GenericCache<K, V>` (`src/main/kotlin/com/sanctumlabs/cac
 - `FifoCache(delegate, maximumSize = 100)`: evicts the first inserted key.
 - `ExpirableCache(delegate, flushInterval = 60_000 ms)`: clears the whole delegate once the interval has passed. The
   check runs lazily on `set`/`get`/`remove`/`size`, with no background thread and no per-entry TTL.
-- `SoftCache(delegate)` and `WeakCache(delegate)`: hold values through soft or weak references and drop entries whose
-  values were collected. They are only available as `Cache` (`GenericCache<Any, Any>`).
+- `SoftCache<K, V : Any>(delegate)` and `WeakCache<K, V : Any>(delegate)`: hold values through soft or weak references
+  and drop entries whose values were collected. The delegate stores the references, so it is a `GenericCache<K, Any>`.
 
 All caches except `PerpetualCache` are decorators around another `GenericCache`. None of them are thread-safe.
 
@@ -78,6 +78,5 @@ notifications.
 ## Known gaps
 
 - None of the caches are thread-safe (#77).
-- `SoftCache`/`WeakCache` aren't generic: they take and return `Any` (#78).
 - The published version is fixed at `1.0.0` in `gradle.properties` and is never updated from semantic-release tags (#79).
 - `conf/linting/detekt.yml` sets many properties that detekt 1.23.8 reports as deprecated (warnings only) (#80).
