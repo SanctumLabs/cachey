@@ -32,8 +32,8 @@ scripts/githooks/                         pre-commit (detekt), pre-push (tests),
 
 ## Setup
 
-- JDK 17 or later is required to run Gradle 9.9.4. CI uses Temurin 17. The output is Java 11 bytecode.
-  `.sdkmanrc` still pins Java 11, which can't run this build (#81).
+- JDK 17 or later is required to run Gradle 9.9.4. CI uses Temurin 17; `.sdkmanrc` pins JetBrains Runtime
+  `17.0.14-jbr` for sdkman's auto-env. The output is Java 11 bytecode.
 - Use the wrapper (`./gradlew`). Dependencies come from Maven Central and the Gradle Plugin Portal.
 - `assemble` and `clean` copy `scripts/githooks/*.sh` into `.git/hooks`. After that, every commit that touches a `.kt`
   file runs `detektAll`, and every push runs `./gradlew test` on the working tree, not on the ref being pushed.
