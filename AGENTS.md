@@ -57,8 +57,8 @@ force garbage collection.
 
 `./gradlew publish` pushes the `gpr` publication to GitHub Packages (`maven.pkg.github.com/sanctumlabs/cachey`). It
 reads the `GH_RELEASE_ACTOR` and `GH_PACKAGE_TOKEN` environment variables. In CI, `publish.yml` runs it after a
-successful `Release` (semantic-release) on `main`, with those variables taken from the `GH_GITHUB_ACTOR` and
-`GH_PACKAGE_TOKEN` secrets. It hasn't been run from a local machine.
+successful `Release` (semantic-release) on `main`, using the workflow's own `GITHUB_TOKEN` (job permission
+`packages: write`) and `github.actor`, so no repository secrets are needed. It hasn't been run from a local machine.
 
 ## CI
 
