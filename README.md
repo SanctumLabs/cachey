@@ -5,6 +5,7 @@ cachey
 [![Lint, Test & Build](https://github.com/SanctumLabs/cachey/actions/workflows/lint_test_build.yml/badge.svg)](https://github.com/SanctumLabs/cachey/actions/workflows/lint_test_build.yml)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/011ee06ae46e468eadbda6d604a944d2)](https://www.codacy.com/gh/SanctumLabs/cachey/dashboard?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=SanctumLabs/cachey&amp;utm_campaign=Badge_Grade)
 [![Kotlin Version](https://img.shields.io/badge/Kotlin-2.5.0-blue.svg)](https://kotlinlang.org)
+[![Release](https://img.shields.io/github/v/release/SanctumLabs/cachey?label=release)](https://github.com/SanctumLabs/cachey/releases/latest)
 
 A feather weight cache implementation in Kotlin
 
@@ -14,8 +15,11 @@ The build publishes to [GitHub Packages](https://github.com/SanctumLabs/cachey/p
 Add the `https://maven.pkg.github.com/sanctumlabs/cachey` repository, with a GitHub token that has `read:packages`,
 then:
 
+Replace `VERSION` below with the latest release shown in the release badge
+above ([all releases](https://github.com/SanctumLabs/cachey/releases)).
+
 ```gradle
-implementation("com.sanctumlabs:cachey:1.0.0")
+implementation("com.sanctumlabs:cachey:VERSION")
 ```
 
 > with gradle
@@ -24,7 +28,7 @@ implementation("com.sanctumlabs:cachey:1.0.0")
 <dependency>
     <groupId>com.sanctumlabs</groupId>
     <artifactId>cachey</artifactId>
-    <version>1.0.0</version>
+    <version>VERSION</version>
 </dependency>
 ```
 
