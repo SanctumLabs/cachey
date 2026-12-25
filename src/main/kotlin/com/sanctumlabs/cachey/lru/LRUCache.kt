@@ -30,6 +30,11 @@ class LRUCache<K, V>(private val cache: GenericCache<K, V>, private val maximumS
         return cache[key]
     }
 
+    override fun remove(key: K): V? {
+        keyMap.remove(key)
+        return cache.remove(key)
+    }
+
     override fun clear() {
         keyMap.clear()
         cache.clear()
