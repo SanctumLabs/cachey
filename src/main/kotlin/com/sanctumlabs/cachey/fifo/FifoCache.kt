@@ -25,9 +25,11 @@ class FifoCache<K, V>(private val cache: GenericCache<K, V>, private val maximum
         cycleKeyMap(key)
     }
 
-    override fun get(key: K): V? {
-        keyMap[key] = true
-        return cache[key]
+    override fun get(key: K): V? = cache[key]
+
+    override fun remove(key: K): V? {
+        keyMap.remove(key)
+        return cache.remove(key)
     }
 
     override fun clear() {

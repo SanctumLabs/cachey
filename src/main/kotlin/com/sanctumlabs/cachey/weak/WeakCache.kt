@@ -9,6 +9,12 @@ import java.lang.ref.ReferenceQueue
 class WeakCache(private val cache: Cache) : Cache by cache {
     private val referenceQueue = ReferenceQueue<Any>()
 
+    override val size: Int
+        get() {
+            removeUnreachableItems()
+            return cache.size
+        }
+
     override fun set(key: Any, value: Any) {
         removeUnreachableItems()
         val weakEntry = WeakEntry(key, value, referenceQueue)
@@ -22,9 +28,10 @@ class WeakCache(private val cache: Cache) : Cache by cache {
         return null
     }
 
-    override fun remove(key: Any) {
-        cache.remove(key)
+    override fun remove(key: Any): Any? {
+        val weakEntry = cache.remove(key) as? WeakEntry
         removeUnreachableItems()
+        return weakEntry?.get()
     }
 
     private fun removeUnreachableItems() {
@@ -32,7 +39,9 @@ class WeakCache(private val cache: Cache) : Cache by cache {
 
         while (weakEntry != null) {
             val key = weakEntry.key
-            cache.remove(key)
+            if (cache[key] === weakEntry) {
+                cache.remove(key)
+            }
             weakEntry = referenceQueue.poll() as WeakEntry?
         }
     }
