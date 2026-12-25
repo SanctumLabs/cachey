@@ -1,3 +1,5 @@
+.PHONY: install test test-coverage lint build all
+
 install:
 	./gradlew dependencies
 
