@@ -1,0 +1,72 @@
+// cachey's structure. Exported to docs/diagrams/ by `make diagrams`; see README.md in this folder.
+// Draw what is on main: one interface, one store, and decorators that each wrap another cache.
+
+specification {
+  element person {
+    style {
+      shape person
+    }
+  }
+  element library
+  element component
+  element store {
+    style {
+      shape storage
+    }
+  }
+  element jvm {
+    style {
+      shape storage
+      color secondary
+    }
+  }
+}
+
+model {
+  caller = person 'Application code' {
+    description 'Builds a cache by wrapping one cache in another, then reads and writes through the outermost one'
+  }
+  gc = jvm 'JVM garbage collector' {
+    description 'Clears a soft or weak reference once nothing else holds its value: soft ones only under memory pressure'
+  }
+
+  cachey = library 'cachey' {
+    description 'Kotlin, no runtime dependencies beyond the standard library. Thread-safe: each decorator takes its own lock'
+
+    api = component 'GenericCache<K, V>' {
+      technology 'Kotlin interface'
+      description 'set, get, remove (returns the removed value), clear, size'
+    }
+    perpetual = store 'PerpetualCache' {
+      technology 'ConcurrentHashMap'
+      description 'Keeps everything until removed; no null keys or values. The usual innermost cache'
+    }
+    bounded = component 'LRUCache / FifoCache' {
+      technology 'decorators'
+      description 'At most maximumSize keys (default 100). LRU evicts the least recently read or written key; FIFO evicts the key added first'
+    }
+    expirable = component 'ExpirableCache' {
+      technology 'decorator'
+      description 'Empties the whole wrapped cache once flushInterval (default 60 s) has passed, checked on each call'
+    }
+    soft = component 'SoftCache / WeakCache' {
+      technology 'decorators'
+      description 'Holds values through soft or weak references, so the collector can reclaim them; get then returns null'
+    }
+  }
+
+  caller -> cachey.bounded 'calls the outermost cache, e.g.'
+  cachey.bounded -> cachey.api 'wraps any'
+  cachey.expirable -> cachey.api 'wraps any'
+  cachey.soft -> cachey.api 'wraps any'
+  cachey.api -> cachey.perpetual 'implemented by'
+  gc -> cachey.soft 'reclaims values'
+}
+
+views {
+  view index {
+    title 'cachey: one interface, one store, decorators'
+    include caller, cachey.api, cachey.perpetual, cachey.bounded, cachey.expirable, cachey.soft, gc
+    autoLayout TopBottom
+  }
+}

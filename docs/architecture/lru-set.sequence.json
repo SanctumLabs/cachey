@@ -1,0 +1,214 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "cachey: LRUCache over a full store",
+    "locale": "en",
+    "output": "docs/diagrams/lru-set.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/SanctumLabs/cachey",
+      "provider": "github",
+      "revision": "3f6acb64e6ad0319ecf3940ccb4541fcc99e8b6c"
+    },
+    "legend": {
+      "entries": {
+        "dashed": {
+          "label": "only when the cache is over maximumSize"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "caller",
+      "type": "frontend",
+      "label": "Caller",
+      "sublabel": "application code",
+      "sources": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/GenericCache.kt",
+          "line": 3,
+          "end_line": 13
+        }
+      ]
+    },
+    {
+      "id": "lru",
+      "type": "backend",
+      "label": "LRUCache",
+      "sublabel": "decorator, one lock",
+      "sources": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 11,
+          "end_line": 61
+        }
+      ]
+    },
+    {
+      "id": "keys",
+      "type": "backend",
+      "label": "Key order",
+      "sublabel": "access-ordered LinkedHashMap",
+      "sources": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 16,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Wrapped cache",
+      "sublabel": "e.g. PerpetualCache",
+      "sources": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/perpetual/PerpetualCache.kt",
+          "line": 10,
+          "end_line": 27
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 160,
+      "to": 420,
+      "label": "Write"
+    },
+    {
+      "from": 430,
+      "to": 590,
+      "label": "Read"
+    }
+  ],
+  "messages": [
+    {
+      "id": "set",
+      "from": "caller",
+      "to": "lru",
+      "y": 180,
+      "label": "cache[key] = value",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 31,
+          "end_line": 36
+        }
+      ],
+      "note": "under LRUCache's lock until it returns"
+    },
+    {
+      "id": "store-set",
+      "from": "lru",
+      "to": "store",
+      "y": 235,
+      "label": "store[key] = value",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 33
+        }
+      ]
+    },
+    {
+      "id": "track",
+      "from": "lru",
+      "to": "keys",
+      "y": 290,
+      "label": "record key as newest",
+      "variant": "default",
+      "note": "over maximumSize: drop the eldest key",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 57,
+          "end_line": 58
+        },
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 17,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "eldest",
+      "from": "keys",
+      "to": "lru",
+      "y": 345,
+      "label": "least recently used key",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "evict",
+      "from": "lru",
+      "to": "store",
+      "y": 400,
+      "label": "remove(eldest key)",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 59,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "get",
+      "from": "caller",
+      "to": "lru",
+      "y": 450,
+      "label": "cache[key]",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 38,
+          "end_line": 42
+        }
+      ]
+    },
+    {
+      "id": "touch",
+      "from": "lru",
+      "to": "keys",
+      "y": 505,
+      "label": "mark key as most recent",
+      "variant": "default",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 40
+        }
+      ]
+    },
+    {
+      "id": "value",
+      "from": "lru",
+      "to": "caller",
+      "y": 560,
+      "label": "value, or null",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
+          "line": 41
+        }
+      ],
+      "note": "the wrapped cache's answer"
+    }
+  ]
+}
