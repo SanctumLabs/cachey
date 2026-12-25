@@ -31,15 +31,15 @@ model {
   }
 
   cachey = library 'cachey' {
-    description 'Kotlin, no runtime dependencies beyond the standard library. Not thread-safe'
+    description 'Kotlin, no runtime dependencies beyond the standard library. Thread-safe: each decorator takes its own lock'
 
     api = component 'GenericCache<K, V>' {
       technology 'Kotlin interface'
       description 'set, get, remove (returns the removed value), clear, size'
     }
     perpetual = store 'PerpetualCache' {
-      technology 'HashMap'
-      description 'Keeps everything until removed. The usual innermost cache'
+      technology 'ConcurrentHashMap'
+      description 'Keeps everything until removed; no null keys or values. The usual innermost cache'
     }
     bounded = component 'LRUCache / FifoCache' {
       technology 'decorators'
@@ -50,7 +50,7 @@ model {
       description 'Empties the whole wrapped cache once flushInterval (default 60 s) has passed, checked on each call'
     }
     soft = component 'SoftCache / WeakCache' {
-      technology 'decorator, Any keys and values'
+      technology 'decorators'
       description 'Holds values through soft or weak references, so the collector can reclaim them; get then returns null'
     }
   }

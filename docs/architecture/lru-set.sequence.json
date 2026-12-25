@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/SanctumLabs/cachey",
       "provider": "github",
-      "revision": "13812b3b098492d9a0be7e1b7a8024de0210f508"
+      "revision": "3f6acb64e6ad0319ecf3940ccb4541fcc99e8b6c"
     },
     "legend": {
       "entries": {
@@ -37,12 +37,12 @@
       "id": "lru",
       "type": "backend",
       "label": "LRUCache",
-      "sublabel": "decorator",
+      "sublabel": "decorator, one lock",
       "sources": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 8,
-          "end_line": 47
+          "line": 11,
+          "end_line": 61
         }
       ]
     },
@@ -54,8 +54,8 @@
       "sources": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 11,
-          "end_line": 19
+          "line": 16,
+          "end_line": 24
         }
       ]
     },
@@ -67,8 +67,8 @@
       "sources": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/perpetual/PerpetualCache.kt",
-          "line": 5,
-          "end_line": 22
+          "line": 10,
+          "end_line": 27
         }
       ]
     }
@@ -96,10 +96,11 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 23,
-          "end_line": 26
+          "line": 31,
+          "end_line": 36
         }
-      ]
+      ],
+      "note": "under LRUCache's lock until it returns"
     },
     {
       "id": "store-set",
@@ -111,7 +112,7 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 24
+          "line": 33
         }
       ]
     },
@@ -126,13 +127,13 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 43,
-          "end_line": 44
+          "line": 57,
+          "end_line": 58
         },
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 12,
-          "end_line": 18
+          "line": 17,
+          "end_line": 23
         }
       ]
     },
@@ -146,7 +147,7 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 15
+          "line": 20
         }
       ]
     },
@@ -160,8 +161,8 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 45,
-          "end_line": 46
+          "line": 59,
+          "end_line": 60
         }
       ]
     },
@@ -175,8 +176,8 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 28,
-          "end_line": 31
+          "line": 38,
+          "end_line": 42
         }
       ]
     },
@@ -190,7 +191,7 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 29
+          "line": 40
         }
       ]
     },
@@ -204,7 +205,7 @@
       "citations": [
         {
           "path": "src/main/kotlin/com/sanctumlabs/cachey/lru/LRUCache.kt",
-          "line": 30
+          "line": 41
         }
       ],
       "note": "the wrapped cache's answer"

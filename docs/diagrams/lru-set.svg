@@ -452,6 +452,7 @@ svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec;
           <text x="256.6666666666667" y="170" class="t-edge-emphasis" font-size="11" text-anchor="middle">cache[key] = value</text>
         </g>
           <path data-composition-edge-from="caller" data-composition-edge-to="lru" data-composition-edge-id="set" data-composition-points="156.5,180;356.83333333333337,180" d="M 156.5 180 L 356.83333333333337 180" class="a-emphasis" data-animate="edge" style="--step:0" stroke-width="1.8" stroke-linecap="round" marker-start="url(#edge-port-emphasis)" marker-end="url(#arrowhead-emphasis)"/>
+        <text data-detail="context" x="168.5" y="198" class="t-muted" font-size="7">under LRUCache&#39;s lock until it returns</text>
         </g>
 
         <g data-edge-from="lru" data-edge-to="store" data-edge-label="store[key] = value" data-edge-key="1" data-edge-id="store-set">
@@ -537,15 +538,15 @@ svg[data-theme="light"] { --bg: #f4f5f7; --grid: #e9edf2; --canvas-dot: #e2e7ec;
           <text data-detail="context" x="149.5" y="117" class="t-muted" font-size="10" text-anchor="middle">application code</text>
         </g>
 
-        <g id="node-lru" data-node-id="lru" data-node-label="LRUCache" tabindex="0" role="button" aria-label="Focus LRUCache, decorator, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="decorator" data-node-context="Sequence participant" data-node-card="">
-          <title>LRUCache · decorator · Sequence participant</title>
+        <g id="node-lru" data-node-id="lru" data-node-label="LRUCache" tabindex="0" role="button" aria-label="Focus LRUCache, decorator, one lock, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="decorator, one lock" data-node-context="Sequence participant" data-node-card="">
+          <title>LRUCache · decorator, one lock · Sequence participant</title>
           <rect x="276.33333333333337" y="72" width="175" height="60" rx="8" class="c-mask"/>
           <rect x="276.33333333333337" y="72" width="175" height="60" rx="8" class="c-backend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(283.33 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="363.83333333333337" y="101" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">LRUCache</text>
-          <text data-detail="context" x="363.83333333333337" y="117" class="t-muted" font-size="10" text-anchor="middle">decorator</text>
+          <text data-detail="context" x="363.83333333333337" y="117" class="t-muted" font-size="10" text-anchor="middle">decorator, one lock</text>
         </g>
 
         <g id="node-keys" data-node-id="keys" data-node-label="Key order" tabindex="0" role="button" aria-label="Focus Key order, access-ordered LinkedHashMap, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="access-ordered LinkedHashMap" data-node-context="Sequence participant" data-node-card="">
