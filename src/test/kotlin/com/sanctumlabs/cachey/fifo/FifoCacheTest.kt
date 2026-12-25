@@ -8,6 +8,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 internal class FifoCacheTest : BaseCacheTest() {
+    override val maximumSize = 31
+
     init {
         cache = FifoCache(PerpetualCache(), 31)
     }

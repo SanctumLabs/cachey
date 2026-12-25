@@ -9,37 +9,46 @@ import java.lang.ref.SoftReference
  *
  * Values are held through a [SoftReference], so the garbage collector may clear them; [get] then returns `null`.
  * The [cache] it wraps stores those references, which is why it holds `Any` values.
+ *
+ * It is thread-safe: each operation, including purging collected entries, runs under one lock. Only access the
+ * wrapped cache through this one.
  */
 class SoftCache<K, V : Any>(private val cache: GenericCache<K, Any>) : GenericCache<K, V> {
+    private val lock = Any()
     private val referenceQueue = ReferenceQueue<V>()
 
     override val size: Int
-        get() {
+        get() = synchronized(lock) {
             removeUnreachableItems()
-            return cache.size
+            cache.size
         }
 
     override fun set(key: K, value: V) {
-        removeUnreachableItems()
-        cache[key] = SoftEntry(key, value, referenceQueue)
+        synchronized(lock) {
+            removeUnreachableItems()
+            cache[key] = SoftEntry(key, value, referenceQueue)
+        }
     }
 
-    override fun get(key: K): V? {
-        val softEntry = entryAt(key)
-        softEntry?.get()?.let { return it }
-        cache.remove(key)
-        return null
+    override fun get(key: K): V? = synchronized(lock) {
+        val value = entryAt(key)?.get()
+        if (value == null) {
+            cache.remove(key)
+        }
+        value
     }
 
-    override fun remove(key: K): V? {
+    override fun remove(key: K): V? = synchronized(lock) {
         @Suppress("UNCHECKED_CAST")
         val softEntry = cache.remove(key) as? SoftEntry<K, V>
         removeUnreachableItems()
-        return softEntry?.get()
+        softEntry?.get()
     }
 
     override fun clear() {
-        cache.clear()
+        synchronized(lock) {
+            cache.clear()
+        }
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -48,6 +57,7 @@ class SoftCache<K, V : Any>(private val cache: GenericCache<K, Any>) : GenericCa
     @Suppress("UNCHECKED_CAST")
     private fun pollCollected(): SoftEntry<K, V>? = referenceQueue.poll() as SoftEntry<K, V>?
 
+    /** Must be called while holding [lock]. */
     private fun removeUnreachableItems() {
         var softEntry = pollCollected()
 

@@ -8,7 +8,8 @@ stdlib.
 
 Each cache implements `GenericCache<K, V>` (`src/main/kotlin/com/sanctumlabs/cachey/GenericCache.kt`):
 
-- `PerpetualCache`: a `HashMap`-backed store with no eviction.
+- `PerpetualCache<K : Any, V : Any>`: a `ConcurrentHashMap`-backed store with no
+  eviction.
 - `LRUCache(delegate, maximumSize = 100)`: evicts the least recently accessed key.
 - `FifoCache(delegate, maximumSize = 100)`: evicts the first inserted key.
 - `ExpirableCache(delegate, flushInterval = 60_000 ms)`: clears the whole delegate once the interval has passed. The
@@ -16,7 +17,11 @@ Each cache implements `GenericCache<K, V>` (`src/main/kotlin/com/sanctumlabs/cac
 - `SoftCache<K, V : Any>(delegate)` and `WeakCache<K, V : Any>(delegate)`: hold values through soft or weak references
   and drop entries whose values were collected. The delegate stores the references, so it is a `GenericCache<K, Any>`.
 
-All caches except `PerpetualCache` are decorators around another `GenericCache`. None of them are thread-safe.
+All caches except `PerpetualCache` are decorators around another
+`GenericCache`. All of them are thread-safe: `PerpetualCache` relies on
+`ConcurrentHashMap`, and each decorator runs every operation under its own
+private lock (`synchronized(lock)`), so its bookkeeping and its delegate change
+together. A delegate must only be used through its decorator.
 
 ## Layout
 
@@ -75,7 +80,3 @@ notifications.
 - `main` is the release branch; `beta` is a prerelease branch in `.releaserc`. Work happens on feature branches merged
   by PR. Dependabot opens weekly Gradle PRs.
 - Detekt runs with `maxIssues: 0`, so any finding fails lint.
-
-## Known gaps
-
-- None of the caches are thread-safe (#77).

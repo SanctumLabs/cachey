@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test
 import java.util.Random
 
 internal class LRUCacheTest : BaseCacheTest() {
+    override val maximumSize = 31
+
     init {
         cache = LRUCache(PerpetualCache(), 31)
     }
