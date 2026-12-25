@@ -25,3 +25,4 @@ jobs:
           echo "with github.actor + GITHUB_TOKEN: $authed"
           if [ "$authed" = "401" ] || [ "$authed" = "403" ]; then echo "credentials rejected"; exit 1; fi
           echo "credentials accepted"
+          curl -s -u "$GH_RELEASE_ACTOR:$GH_PACKAGE_TOKEN" "$url"
