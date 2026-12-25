@@ -27,7 +27,7 @@ model {
     description 'Builds a cache by wrapping one cache in another, then reads and writes through the outermost one'
   }
   gc = jvm 'JVM garbage collector' {
-    description 'Clears soft references under memory pressure and weak ones at any collection'
+    description 'Clears a soft or weak reference once nothing else holds its value: soft ones only under memory pressure'
   }
 
   cachey = library 'cachey' {
